@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="RentReady Vault helps renters organize move-in inspections, photos, maintenance notes, and security deposit records.">
+<title>RentReady Vault — Rental records, organized.</title>
+<style>
+:root{--navy:#17313d;--teal:#2b766c;--mint:#dcefe8;--ink:#1d2b32;--muted:#62727a;--paper:#f5f8f7;--line:#dce5e2;--white:#fff;--amber:#fff2d8}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:white;padding:26px max(20px,calc((100% - 1080px)/2));display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.brand{font-size:1.45rem;font-weight:800;letter-spacing:-.04em}.tag{color:#c7ddd7;font-size:.9rem}
+main{max-width:1080px;margin:28px auto;padding:0 18px}.notice{background:var(--amber);border:1px solid #f0dcae;padding:12px 15px;border-radius:12px;font-size:.9rem}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tabs button,.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--navy);color:white;font-weight:650;cursor:pointer}.tabs button{background:#e3ece9;color:var(--navy)}.tabs button.active{background:var(--teal);color:white}
+.panel{display:none}.panel.active{display:block}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 4px 18px #17313d0a}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.1;margin:0 0 8px}h2{margin:0 0 14px;font-size:1.25rem}h3{margin:18px 0 8px;font-size:1rem}
+.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-weight:650;font-size:.9rem;margin:10px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8d4;border-radius:9px;font:inherit;background:white}textarea{min-height:82px;resize:vertical}
+button.secondary{background:#e6efec;color:var(--navy)}button.danger{background:#9d3434}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:.85rem;color:var(--muted)}
+.checkrow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}.checkrow input{width:auto;margin-top:5px}
+.entry{padding:12px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}.pill{display:inline-block;padding:3px 9px;border-radius:30px;background:var(--mint);color:#22584f;font-size:.78rem;font-weight:700}
+footer{max-width:1080px;margin:30px auto;padding:0 18px 35px;color:var(--muted);font-size:.82rem}
+small{color:var(--muted)}.empty{color:var(--muted);padding:12px 0}
+@media(max-width:600px){header{padding:20px}.card{padding:15px}table{font-size:.88rem}}
+@media print{header,.tabs,.no-print,.notice,footer{display:none!important}body{background:white}.panel{display:block!important}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">▣ RentReady Vault</div><div class="tag">Rental records, organized.</div></div><div class="tag">A renter's personal documentation workspace</div></header>
+<main>
+<div class="notice"><strong>Privacy note:</strong> This prototype stores records in this browser on this device. It does not upload them. Use Export Backup regularly. Avoid using a shared device. Clearing browser data may erase your records.</div>
+<section class="card">
+<h1>Be ready before move-in day.</h1><p class="muted">Create an organized record of your rental's condition, maintenance requests, photos, and deposit details.</p>
+<div class="grid">
+<div><label for="property">Property / unit</label><input id="property" placeholder="e.g. 123 Main St, Apt 4"></div>
+<div><label for="movein">Move-in date</label><input id="movein" type="date"></div>
+<div><label for="moveout">Expected move-out date</label><input id="moveout" type="date"></div>
+<div><label for="deposit">Security deposit ($)</label><input id="deposit" type="number" min="0" step=".01" placeholder="e.g. 1500"></div>
+</div><div class="actions no-print"><button class="btn" id="saveProfile">Save property details</button><span id="profileStatus" class="muted"></span></div>
+</section>
+<nav class="tabs no-print" aria-label="Workspace sections">
+<button class="active" data-tab="inspection">Inspection</button><button data-tab="evidence">Photo log</button><button data-tab="maintenance">Maintenance</button><button data-tab="depositTab">Deposit</button><button data-tab="backup">Backup & print</button>
+</nav>
+<section id="inspection" class="panel active">
+<div class="card"><h2>Room-by-room inspection</h2><p class="muted">Record what you observe at move-in and move-out. Add dated photos for context.</p>
+<div class="grid"><div><label for="room">Room / area</label><select id="room"><option>Living room</option><option>Kitchen</option><option>Bedroom</option><option>Bathroom</option><option>Hallway</option><option>Entry / doors</option><option>Windows</option><option>Floors / carpets</option><option>Appliances</option><option>Other</option></select></div>
+<div><label for="condition">Condition</label><select id="condition"><option>Good</option><option>Fair</option><option>Needs attention</option><option>Damaged / pre-existing issue</option></select></div>
+<div><label for="phase">Inspection phase</label><select id="phase"><option>Move-in</option><option>Move-out</option><option>Routine check</option></select></div></div>
+<label for="inspectionNotes">Notes (be specific and factual)</label><textarea id="inspectionNotes" placeholder="Example: 2-inch scuff on wall beside bedroom closet."></textarea>
+<div class="actions no-print"><button class="btn" id="addInspection">Add inspection note</button></div><div id="inspectionList"></div></div>
+</section>
+<section id="evidence" class="panel">
+<div class="card"><h2>Photo evidence log</h2><p class="muted">Keep original photos in your own photo library too. This log records the filename and details; it does not upload or embed the photo.</p>
+<div class="grid"><div><label for="photoDate">Date taken</label><input id="photoDate" type="date"></div><div><label for="photoRoom">Room / area</label><input id="photoRoom" placeholder="Kitchen"></div><div><label for="photoFile">Photo filename</label><input id="photoFile" placeholder="IMG_1042.jpg"></div></div>
+<label for="photoDesc">What does the photo show?</label><textarea id="photoDesc" placeholder="Describe the visible condition without assumptions."></textarea>
+<div class="actions no-print"><button class="btn" id="addPhoto">Add to photo log</button></div><div id="photoList"></div></div>
+</section>
+<section id="maintenance" class="panel">
+<div class="card"><h2>Maintenance request tracker</h2><div class="grid"><div><label for="requestDate">Date reported</label><input id="requestDate" type="date"></div><div><label for="requestStatus">Status</label><select id="requestStatus"><option>Submitted</option><option>Acknowledged</option><option>Scheduled</option><option>Completed</option><option>Unresolved</option></select></div></div>
+<label for="requestIssue">Issue / request</label><textarea id="requestIssue" placeholder="Describe the issue and where it occurs."></textarea>
+<label for="requestMethod">How did you report it?</label><input id="requestMethod" placeholder="Email, resident portal, phone, written notice...">
+<div class="actions no-print"><button class="btn" id="addRequest">Add maintenance record</button></div><div id="maintenanceList"></div></div>
+</section>
+<section id="depositTab" class="panel">
+<div class="card"><h2>Security deposit summary</h2><div class="grid"><div><label for="returned">Amount returned ($)</label><input id="returned" type="number" min="0" step=".01"></div><div><label for="withheld">Amount withheld ($)</label><input id="withheld" type="number" min="0" step=".01"></div><div><label for="returnDate">Date received</label><input id="returnDate" type="date"></div></div>
+<label for="deductions">Explanation / itemized deductions received</label><textarea id="deductions" placeholder="Record the explanation provided and any documents received."></textarea>
+<div class="actions no-print"><button class="btn" id="saveDeposit">Save deposit details</button></div><div id="depositSummary" class="muted"></div></div>
+<div class="card"><h2>Professional communication template</h2><p class="muted">Adapt this neutral request to your situation and applicable local requirements.</p>
+<textarea id="emailTemplate">Subject: Request for Security Deposit Accounting
+
+Hello,
+
+I am following up regarding the security deposit for [PROPERTY ADDRESS].
+
+Please provide an itemized explanation of any deductions and copies of supporting documentation, where applicable.
+
+I have retained records of the property's condition and related communications.
+
+Thank you,
+[YOUR NAME]</textarea><div class="actions no-print"><button class="btn secondary" id="copyEmail">Copy email template</button></div></div>
+</section>
+<section id="backup" class="panel">
+<div class="card"><h2>Back up your records</h2><p class="muted">Export a JSON backup to keep a copy outside this browser. Store it somewhere private and secure.</p><div class="actions no-print"><button class="btn" id="exportData">Export backup (.json)</button><label class="btn secondary" style="display:inline-block;margin:0;cursor:pointer">Import backup<input id="importData" type="file" accept="application/json" style="display:none"></label><button class="btn secondary" id="printPage">Print / save as PDF</button></div></div>
+<div class="card"><h2>Record summary</h2><div id="summary"></div></div>
+<div class="card no-print"><h2>Reset this workspace</h2><p class="muted">This permanently deletes the records stored by this prototype in this browser. Export a backup first.</p><button class="btn danger" id="resetData">Delete local records</button></div>
+</section>
+</main>
+<footer>RentReady Vault is an organizational tool, not legal advice. Rental rules, security-deposit deadlines, and required procedures vary by jurisdiction. Verify current requirements with an authoritative local source or qualified professional. This prototype is not a secure cloud vault and does not provide legal conclusions.</footer>
+<script>
+const KEY='rentready-vault-v1';
+const blank=()=>({profile:{property:'',movein:'',moveout:'',deposit:''},inspections:[],photos:[],maintenance:[],depositInfo:{returned:'',withheld:'',returnDate:'',deductions:''}});
+let data=load();
+function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return blank()}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dateNow(){return new Date().toISOString().slice(0,10)}
+function list(id,items,renderOne){document.getElementById(id).innerHTML=items.length?items.slice().reverse().map(renderOne).join(''):'<div class="empty">No records yet.</div>'}
+function render(){
+ const p=data.profile;['property','movein','moveout','deposit'].forEach(k=>{let el=document.getElementById(k);if(el&&document.activeElement!==el)el.value=p[k]||''});
+ list('inspectionList',data.inspections,x=>`<div class="entry"><span class="pill">${esc(x.phase)}</span> <strong>${esc(x.room)}</strong> · ${esc(x.condition)}<div>${esc(x.notes)}</div><small>${esc(x.date)}</small></div>`);
+ list('photoList',data.photos,x=>`<div class="entry"><strong>${esc(x.room)}</strong> · ${esc(x.file||'No filename')}<div>${esc(x.desc)}</div><small>${esc(x.date)}</small></div>`);
+ list('maintenanceList',data.maintenance,x=>`<div class="entry"><span class="pill">${esc(x.status)}</span> <strong>${esc(x.issue)}</strong><div>${esc(x.method)}</div><small>${esc(x.date)}</small></div>`);
+ const d=data.depositInfo;['returned','withheld','returnDate','deductions'].forEach(k=>{let el=document.getElementById(k);if(el&&document.activeElement!==el)el.value=d[k]||''});
+ document.getElementById('depositSummary').textContent=`Original deposit: ${p.deposit?('$'+Number(p.deposit).toFixed(2)):'Not entered'} · Returned: ${d.returned?('$'+Number(d.returned).toFixed(2)):'Not entered'} · Withheld: ${d.withheld?('$'+Number(d.withheld).toFixed(2)):'Not entered'}`;
+ document.getElementById('summary').innerHTML=`<p><strong>Property:</strong> ${esc(p.property||'Not entered')}</p><p><strong>Inspection notes:</strong> ${data.inspections.length}</p><p><strong>Photo log entries:</strong> ${data.photos.length}</p><p><strong>Maintenance records:</strong> ${data.maintenance.length}</p>`;
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
+document.getElementById('saveProfile').onclick=()=>{['property','movein','moveout','deposit'].forEach(k=>data.profile[k]=document.getElementById(k).value);persist();document.getElementById('profileStatus').textContent='Saved on this device.'};
+document.getElementById('addInspection').onclick=()=>{let notes=document.getElementById('inspectionNotes').value.trim();if(!notes)return alert('Please add an observation.');data.inspections.push({room:document.getElementById('room').value,condition:document.getElementById('condition').value,phase:document.getElementById('phase').value,notes,date:dateNow()});document.getElementById('inspectionNotes').value='';persist()};
+document.getElementById('addPhoto').onclick=()=>{let desc=document.getElementById('photoDesc').value.trim();if(!desc)return alert('Please describe the photo.');data.photos.push({date:document.getElementById('photoDate').value||dateNow(),room:document.getElementById('photoRoom').value,file:document.getElementById('photoFile').value,desc});document.getElementById('photoDesc').value='';persist()};
+document.getElementById('addRequest').onclick=()=>{let issue=document.getElementById('requestIssue').value.trim();if(!issue)return alert('Please describe the issue.');data.maintenance.push({date:document.getElementById('requestDate').value||dateNow(),status:document.getElementById('requestStatus').value,issue,method:document.getElementById('requestMethod').value});document.getElementById('requestIssue').value='';persist()};
+document.getElementById('saveDeposit').onclick=()=>{['returned','withheld','returnDate','deductions'].forEach(k=>data.depositInfo[k]=document.getElementById(k).value);persist()};
+document.getElementById('copyEmail').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('emailTemplate').value);alert('Template copied.')}catch(e){alert('Select and copy the template manually.')}};
+document.getElementById('exportData').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rentready-vault-backup.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importData').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const x=JSON.parse(await f.text());if(!x.profile||!Array.isArray(x.inspections))throw Error();data={...blank(),...x};persist();alert('Backup imported.')}catch(err){alert('Could not read that backup file.')}e.target.value=''};
+document.getElementById('printPage').onclick=()=>window.print();
+document.getElementById('resetData').onclick=()=>{if(confirm('Delete all RentReady Vault records stored in this browser?')){data=blank();persist()}};
+render();
+</script>
+</body></html>
